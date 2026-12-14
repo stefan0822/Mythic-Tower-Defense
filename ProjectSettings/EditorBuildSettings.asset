@@ -4,5 +4,11 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 8918e900e34fd7a41a6f16eb6fa917e5
+  - enabled: 1
+    path: Assets/editor/v1_octogon.unity
+    guid: 699ff3b7e6b63d846ad2fdadb7057675
   m_configObjects: {}

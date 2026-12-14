@@ -5,13 +5,26 @@ public class ProjectileTower : TowerBase
     [Header("Projectile Settings")]
     [SerializeField] private GameObject projectilePrefab;
 
-    // Implementam metoda abstracta din TowerBase (Polimorfism)
+    [Header("Optional Character Animator")]
+    [SerializeField] private Animator characterAnimator;
+
+    private void Awake()
+    {
+        if (characterAnimator == null)
+            characterAnimator = GetComponentInChildren<Animator>();
+    }
+
     protected override void Attack()
     {
         if (projectilePrefab == null)
         {
             Debug.LogWarning($"{towerName}: Lipseste projectilePrefab!");
             return;
+        }
+
+        if (characterAnimator != null)
+        {
+            characterAnimator.SetTrigger("Shoot");
         }
 
         Vector3 spawnPos = firePoint != null
@@ -23,7 +36,6 @@ public class ProjectileTower : TowerBase
 
         if (projectile != null)
         {
-            // Folosim 'target' si 'damage' mostenite direct din TowerBase
             projectile.Initialize(target, damage);
         }
     }
