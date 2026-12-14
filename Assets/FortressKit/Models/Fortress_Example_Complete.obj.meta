@@ -3,52 +3,7 @@ guid: 40bdaf66c21881042b013993f8748337
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Brick_Dark
-    second: {fileID: 2100000, guid: 8ee22846df896b941b4c783b48c68b21, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Brick_Rose
-    second: {fileID: 2100000, guid: 8c132f72271e991439448a2f220cf3fe, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Cloth_Orange
-    second: {fileID: 2100000, guid: 779766df33607e4459166e02f50292e7, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Iron_Black
-    second: {fileID: 2100000, guid: 2b3a4cf805460b848a58515cdf29896c, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mortar
-    second: {fileID: 2100000, guid: 0ea8ed55b16e0524fb84f3f1a398c0cb, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Paving
-    second: {fileID: 2100000, guid: f16511f7d4dd9a741a29aec36e7a0aa1, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Stone_Light
-    second: {fileID: 2100000, guid: c3073a9aab0a21f4aafaab54e9348262, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Stone_Sand
-    second: {fileID: 2100000, guid: 8dc63e7c1b5f2df478ea4c04fd9d67ea, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Wood_Dark
-    second: {fileID: 2100000, guid: bf77db3a1b0a9da4a964414a9420a280, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0

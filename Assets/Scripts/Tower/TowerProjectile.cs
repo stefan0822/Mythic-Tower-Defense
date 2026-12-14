@@ -13,6 +13,10 @@ public class TowerProjectile : MonoBehaviour
     [SerializeField] private float slowPercent = 0f;
     [SerializeField] private float slowDuration = 2f;
 
+    [Header("Impact VFX (Optional)")]
+    [SerializeField] private GameObject hitEffectPrefab;
+    [SerializeField] private float hitEffectLifetime = 2f;
+
     private Transform target;
     private int damage;
 
@@ -45,6 +49,12 @@ public class TowerProjectile : MonoBehaviour
 
     private void HitTarget()
     {
+        if (hitEffectPrefab != null)
+        {
+            GameObject vfx = Instantiate(hitEffectPrefab, transform.position, Quaternion.identity);
+            Destroy(vfx, hitEffectLifetime);
+        }
+
         if (explosionRadius > 0f)
         {
             Collider[] colliders = Physics.OverlapSphere(transform.position, explosionRadius);
@@ -64,14 +74,23 @@ public class TowerProjectile : MonoBehaviour
         Destroy(gameObject);
     }
 
-    private void ApplyEffects(Transform enemy)
+    private void ApplyEffects(Transform enemyTransform)
     {
-        // Pregatit pentru scriptul de Enemy pe care il facem la valuri
-        enemy.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+        if (enemyTransform == null) return;
+
+        Enemy enemy = enemyTransform.GetComponentInParent<Enemy>();
+        if (enemy != null)
+        {
+            enemy.TakeDamage(damage);
+        }
+        else
+        {
+            enemyTransform.SendMessage("TakeDamage", (float)damage, SendMessageOptions.DontRequireReceiver);
+        }
 
         if (slowPercent > 0f)
         {
-            enemy.SendMessage("ApplySlow", new Vector2(slowPercent, slowDuration), SendMessageOptions.DontRequireReceiver);
+            enemyTransform.SendMessage("ApplySlow", new Vector2(slowPercent, slowDuration), SendMessageOptions.DontRequireReceiver);
         }
     }
 

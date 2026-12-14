@@ -4,39 +4,143 @@ public class AreaPulseTower : TowerBase
 {
     [Header("Area Pulse Settings")]
     [Range(0f, 0.9f)]
-    [SerializeField] private float slowPercent = 0.4f; // 40% incetinire
+    [SerializeField] private float slowPercent = 0.4f;
     [SerializeField] private float slowDuration = 2.5f;
 
     [Header("Optional Visual Effect")]
     [SerializeField] private GameObject pulseEffectPrefab;
+    [SerializeField] private float effectHeightOffset = 0.5f;
+    [SerializeField] private float effectScaleMultiplier = 15f;
 
-    // Suprascriem rotatia pentru ca un turn cu unda circulara nu trebuie sa se invarta
-    protected override void RotateTowardsTarget()
-    {
-        // Nu face nimic
-    }
+    private float pulseCooldown = 0f;
+    private Transform pulseTarget;
 
-    // Implementam diferit metoda abstracta Attack() din TowerBase (Polimorfism)
-    protected override void Attack()
+    protected override void Update()
     {
-        if (pulseEffectPrefab != null)
+        pulseCooldown -= Time.deltaTime;
+
+        GameObject[] enemies =
+            GameObject.FindGameObjectsWithTag(enemyTag);
+
+        pulseTarget = null;
+        float minDistance = range;
+
+        Vector2 towerXZ = new Vector2(
+            transform.position.x,
+            transform.position.z
+        );
+
+        foreach (GameObject enemy in enemies)
         {
-            GameObject effect = Instantiate(pulseEffectPrefab, transform.position + Vector3.up * 0.5f, Quaternion.identity);
-            Destroy(effect, 1.5f);
+            if (enemy == null) continue;
+
+            Vector2 enemyXZ = new Vector2(
+                enemy.transform.position.x,
+                enemy.transform.position.z
+            );
+
+            float distance = Vector2.Distance(towerXZ, enemyXZ);
+
+            if (distance <= minDistance)
+            {
+                minDistance = distance;
+                pulseTarget = enemy.transform;
+            }
         }
 
-        // Gasim toti inamicii aflati in raza turnului
-        Collider[] hitColliders = Physics.OverlapSphere(transform.position, range);
-
-        foreach (Collider col in hitColliders)
+        if (pulseTarget != null)
         {
-            if (col.CompareTag(enemyTag))
-            {
-                col.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+            RotateTowardsTarget();
 
-                if (slowPercent > 0f)
+            if (pulseCooldown <= 0f)
+            {
+                Attack();
+                pulseCooldown = 1f / Mathf.Max(0.1f, fireRate);
+            }
+        }
+    }
+
+    protected override void RotateTowardsTarget()
+    {
+        if (partToRotate == null || pulseTarget == null)
+            return;
+
+        if (partToRotate == transform)
+            return;
+
+        Vector3 direction =
+            pulseTarget.position - partToRotate.position;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
+        Quaternion rotation = Quaternion.LookRotation(direction);
+
+        partToRotate.rotation = Quaternion.Slerp(
+            partToRotate.rotation,
+            rotation,
+            turnSpeed * Time.deltaTime
+        );
+    }
+
+    protected override void Attack()
+    {
+        if (pulseEffectPrefab != null && pulseTarget != null)
+        {
+            Vector3 spawnPos = firePoint != null
+                ? firePoint.position
+                : transform.position + Vector3.up * effectHeightOffset;
+
+            Vector3 direction = pulseTarget.position - spawnPos;
+
+            if (direction.sqrMagnitude > 0.001f)
+            {
+                Quaternion rotation =
+                    Quaternion.LookRotation(direction);
+
+                GameObject effect = Instantiate(
+                    pulseEffectPrefab,
+                    spawnPos,
+                    rotation
+                );
+
+                effect.transform.localScale *= effectScaleMultiplier;
+
+                Destroy(effect, 1.5f);
+            }
+        }
+
+        GameObject[] enemies =
+            GameObject.FindGameObjectsWithTag(enemyTag);
+
+        Vector2 towerXZ = new Vector2(
+            transform.position.x,
+            transform.position.z
+        );
+
+        foreach (GameObject enemyObj in enemies)
+        {
+            if (enemyObj == null) continue;
+
+            Vector2 enemyXZ = new Vector2(
+                enemyObj.transform.position.x,
+                enemyObj.transform.position.z
+            );
+
+            if (Vector2.Distance(towerXZ, enemyXZ) <= range)
+            {
+                Enemy enemy = enemyObj.GetComponent<Enemy>();
+
+                if (enemy != null)
                 {
-                    col.SendMessage("ApplySlow", new Vector2(slowPercent, slowDuration), SendMessageOptions.DontRequireReceiver);
+                    enemy.TakeDamage(damage);
+
+                    if (slowPercent > 0f)
+                    {
+                        enemy.ApplySlow(slowPercent, slowDuration);
+                    }
                 }
             }
         }
