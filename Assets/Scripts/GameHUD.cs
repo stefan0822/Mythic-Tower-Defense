@@ -136,7 +136,7 @@ public class GameHUD : MonoBehaviour
     {
         if (livesText != null)
         {
-            livesText.text = $"Vieti: {lives}";
+            livesText.text = lives.ToString();
         }
     }
 

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.unity.2d.sprite": "1.0.0",
     "com.unity.multiplayer.center": "2.1.0",
     "com.unity.probuilder": "6.1.4",
     "com.unity.ugui": "2.6.0",

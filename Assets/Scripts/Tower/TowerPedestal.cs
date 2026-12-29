@@ -362,7 +362,8 @@ public class TowerPedestal : MonoBehaviour
             menuRoot.position = new Vector3(screenPos.x, screenPos.y + menuVerticalScreenOffset, 0f);
         }
 
-        CreateBlueRing(menuRoot);
+        TowerMenuSkin skin = FindAnyObjectByType<TowerMenuSkin>();
+        CreateBlueRing(menuRoot, skin);
         ShowPedestalGlow();
 
         int gold = CurrencyManager.Instance != null ? CurrencyManager.Instance.CurrentGold : 9999;
@@ -415,7 +416,9 @@ public class TowerPedestal : MonoBehaviour
                     canAfford ? cardFrameBlue : cardDisabledFrame,
                     canAfford,
                     () => BuildTower(index),
-                    () => ShowRangeCircle(optRange, new Color(0.20f, 0.85f, 1.0f, 0.90f))
+                    () => ShowRangeCircle(optRange, new Color(0.20f, 0.85f, 1.0f, 0.90f)),
+                    GetBuildCardSprite(skin, opt, displayName),
+                    skin != null ? skin.coinIcon : null
                 );
             }
         }
@@ -447,7 +450,8 @@ public class TowerPedestal : MonoBehaviour
                         cardDisabledFrame,
                         false,
                         null,
-                        null
+                        null,
+                        skin != null ? skin.archerButton : null
                     );
                 }
                 else
@@ -463,7 +467,9 @@ public class TowerPedestal : MonoBehaviour
                         canAfford ? upgradeFrameGreen : cardDisabledFrame,
                         canAfford,
                         UpgradeTower,
-                        () => ShowRangeCircle(nextRange, new Color(0.25f, 1.0f, 0.45f, 0.92f))
+                        () => ShowRangeCircle(nextRange, new Color(0.25f, 1.0f, 0.45f, 0.92f)),
+                        skin != null ? skin.archerButton : null,
+                        skin != null ? skin.coinIcon : null
                     );
                 }
             }
@@ -479,7 +485,8 @@ public class TowerPedestal : MonoBehaviour
                     new Color(0.85f, 0.65f, 0.15f, 1f),
                     false,
                     null,
-                    null
+                    null,
+                    skin != null ? skin.archerButton : null
                 );
             }
 
@@ -494,7 +501,9 @@ public class TowerPedestal : MonoBehaviour
                 sellFrameRed,
                 true,
                 SellTower,
-                () => ShowRangeCircle(currentRange, new Color(0.20f, 0.85f, 1.0f, 0.85f))
+                () => ShowRangeCircle(currentRange, new Color(0.20f, 0.85f, 1.0f, 0.85f)),
+                skin != null ? skin.laserButton : null,
+                skin != null ? skin.coinIcon : null
             );
         }
     }
@@ -717,7 +726,26 @@ public class TowerPedestal : MonoBehaviour
         }
     }
 
-    private void CreateBlueRing(RectTransform parent)
+    private static Sprite GetBuildCardSprite(TowerMenuSkin skin, TowerOption option, string title)
+    {
+        if (skin == null) return null;
+        if (title.IndexOf("ARCHER", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+            title.IndexOf("ARCAS", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            return skin.archerButton;
+        if (title.IndexOf("PULSE", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            return skin.pulseButton;
+        if (title.IndexOf("LASER", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            return skin.laserButton;
+
+        TowerBase tower = option.level1Prefab != null
+            ? option.level1Prefab.GetComponentInChildren<TowerBase>(true)
+            : null;
+        if (tower is AreaPulseTower) return skin.pulseButton;
+        if (tower is LaserTower) return skin.laserButton;
+        return tower != null ? skin.archerButton : null;
+    }
+
+    private void CreateBlueRing(RectTransform parent, TowerMenuSkin skin)
     {
         GameObject ringObj = new GameObject("JohnnyBlueRing");
         ringObj.transform.SetParent(parent, false);
@@ -726,7 +754,7 @@ public class TowerPedestal : MonoBehaviour
 
         Image img = ringObj.AddComponent<Image>();
         img.sprite = GetThickRingSprite();
-        img.color = ringBlueColor;
+        img.color = skin != null ? skin.ringColor : ringBlueColor;
         img.raycastTarget = false;
 
         Shadow sh = ringObj.AddComponent<Shadow>();
@@ -738,7 +766,8 @@ public class TowerPedestal : MonoBehaviour
         RectTransform parent, Vector2 anchoredPos, float tiltAngleZ,
         string towerTitle, string priceText,
         Color innerColor, Color frameColor, bool interactable,
-        UnityEngine.Events.UnityAction onClick, UnityEngine.Events.UnityAction onHover)
+        UnityEngine.Events.UnityAction onClick, UnityEngine.Events.UnityAction onHover,
+        Sprite backgroundSprite = null, Sprite coinSprite = null)
     {
         GameObject frameObj = new GameObject("Card_" + towerTitle);
         frameObj.transform.SetParent(parent, false);
@@ -748,7 +777,17 @@ public class TowerPedestal : MonoBehaviour
         frameRt.localRotation = Quaternion.Euler(0f, 0f, tiltAngleZ);
 
         Image frameImg = frameObj.AddComponent<Image>();
-        frameImg.color = frameColor;
+        bool hasCustomBackground = backgroundSprite != null;
+        if (hasCustomBackground)
+        {
+            frameImg.sprite = backgroundSprite;
+            frameImg.type = Image.Type.Simple;
+            frameImg.color = Color.white;
+        }
+        else
+        {
+            frameImg.color = frameColor;
+        }
         frameImg.raycastTarget = true;
 
         Shadow cardShadow = frameObj.AddComponent<Shadow>();
@@ -762,15 +801,29 @@ public class TowerPedestal : MonoBehaviour
         innerRt.sizeDelta = new Vector2(cardSizePx - borderThickness * 2f, cardSizePx - borderThickness * 2f);
 
         Image innerImg = innerObj.AddComponent<Image>();
-        innerImg.color = innerColor;
+        innerImg.color = hasCustomBackground ? Color.clear : innerColor;
         innerImg.raycastTarget = false;
 
-        Outline innerGloss = innerObj.AddComponent<Outline>();
-        innerGloss.effectColor = new Color(1f, 1f, 1f, 0.40f);
-        innerGloss.effectDistance = new Vector2(1.5f, -1.5f);
+        if (!hasCustomBackground)
+        {
+            Outline innerGloss = innerObj.AddComponent<Outline>();
+            innerGloss.effectColor = new Color(1f, 1f, 1f, 0.40f);
+            innerGloss.effectDistance = new Vector2(1.5f, -1.5f);
+        }
 
         Button btn = frameObj.AddComponent<Button>();
         btn.targetGraphic = frameImg;
+        if (hasCustomBackground)
+        {
+            ColorBlock colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 0.97f, 0.85f, 1f);
+            colors.pressedColor = new Color(0.82f, 0.78f, 0.66f, 1f);
+            colors.selectedColor = colors.highlightedColor;
+            colors.disabledColor = new Color(0.48f, 0.48f, 0.48f, 1f);
+            colors.colorMultiplier = 1f;
+            btn.colors = colors;
+        }
         btn.interactable = interactable;
         if (interactable && onClick != null)
             btn.onClick.AddListener(onClick);
@@ -814,20 +867,65 @@ public class TowerPedestal : MonoBehaviour
         nameOut.effectColor = Color.black;
         nameOut.effectDistance = new Vector2(1.5f, -1.5f);
 
+        bool showCoin = coinSprite != null && !string.IsNullOrEmpty(priceText) &&
+                        priceText.EndsWith("g", System.StringComparison.Ordinal);
+
+        Transform priceParent = innerObj.transform;
+        if (showCoin)
+        {
+            GameObject rowObj = new GameObject("PriceRow");
+            rowObj.transform.SetParent(innerObj.transform, false);
+            RectTransform rowRt = rowObj.AddComponent<RectTransform>();
+            rowRt.anchoredPosition = new Vector2(0f, -18f);
+            rowRt.sizeDelta = new Vector2(cardSizePx - 14f, 34f);
+
+            HorizontalLayoutGroup layout = rowObj.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 4f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            GameObject coinObj = new GameObject("CoinIcon");
+            coinObj.transform.SetParent(rowObj.transform, false);
+            coinObj.AddComponent<RectTransform>();
+            Image coinImg = coinObj.AddComponent<Image>();
+            coinImg.sprite = coinSprite;
+            coinImg.preserveAspect = true;
+            coinImg.raycastTarget = false;
+            coinImg.color = interactable ? Color.white : new Color(0.65f, 0.65f, 0.65f, 1f);
+            LayoutElement coinLayout = coinObj.AddComponent<LayoutElement>();
+            coinLayout.preferredWidth = 22f;
+            coinLayout.preferredHeight = 22f;
+            coinLayout.flexibleWidth = 0f;
+            coinLayout.flexibleHeight = 0f;
+            priceParent = rowObj.transform;
+        }
+
         GameObject priceObj = new GameObject("PriceText");
-        priceObj.transform.SetParent(innerObj.transform, false);
+        priceObj.transform.SetParent(priceParent, false);
         RectTransform priceRt = priceObj.AddComponent<RectTransform>();
-        priceRt.anchoredPosition = new Vector2(0f, -18f);
+        priceRt.anchoredPosition = new Vector2(0f, showCoin ? 0f : -18f);
         priceRt.sizeDelta = new Vector2(cardSizePx - 14f, 34f);
 
         Text priceTxt = priceObj.AddComponent<Text>();
-        priceTxt.text = priceText;
+        priceTxt.text = showCoin ? priceText.Substring(0, priceText.Length - 1) : priceText;
         priceTxt.font = fnt;
         priceTxt.fontSize = 22;
         priceTxt.fontStyle = FontStyle.Bold;
         priceTxt.alignment = TextAnchor.MiddleCenter;
         priceTxt.color = interactable ? new Color(1f, 0.88f, 0.25f, 1f) : new Color(0.80f, 0.80f, 0.84f, 1f);
         priceTxt.raycastTarget = false;
+        if (showCoin)
+        {
+            priceTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            LayoutElement priceLayout = priceObj.AddComponent<LayoutElement>();
+            priceLayout.preferredWidth = Mathf.Max(1f, Mathf.Ceil(priceTxt.preferredWidth) + 2f);
+            priceLayout.preferredHeight = 30f;
+            priceLayout.flexibleWidth = 0f;
+            priceLayout.flexibleHeight = 0f;
+        }
 
         Outline priceOut = priceObj.AddComponent<Outline>();
         priceOut.effectColor = Color.black;

@@ -81,6 +81,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bee42c47ebac8314da0cf24150559d40, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3712155199674370680}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bee42c47ebac8314da0cf24150559d40, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -6728823497472984840}
   m_SourcePrefab: {fileID: 100100000, guid: bee42c47ebac8314da0cf24150559d40, type: 3}
 --- !u!1 &4816262609771646742 stripped
 GameObject:
@@ -158,3 +161,20 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!111 &-6728823497472984840
+Animation:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4816262609771646742}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Animation: {fileID: 7400000, guid: 7289206a15cca4444a8ff80f6761ebfb, type: 2}
+  m_Animations:
+  - {fileID: 0}
+  m_WrapMode: 0
+  m_PlayAutomatically: 1
+  m_AnimatePhysics: 0
+  m_UpdateMode: 0
+  m_CullingType: 0
